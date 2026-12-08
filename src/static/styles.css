@@ -142,3 +142,23 @@ footer {
   padding: 20px;
   color: #666;
 }
+
+.participants-list {
+  list-style: none;
+  padding: 0;
+}
+.participants-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.remove-participant {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  font-size: 16px;
+  background: #b3261e;
+}
+.remove-participant:hover { background: #8c1d18; }
