@@ -10,8 +10,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/activities");
       const activities = await response.json();
 
-      // Clear loading message
+      // Refresh cards and dropdown from the current server state.
       activitiesList.innerHTML = "";
+      activitySelect.innerHTML = '<option value="">-- Select an activity --</option>';
 
       // Populate activities list
       Object.entries(activities).forEach(([name, details]) => {
@@ -27,6 +28,40 @@ document.addEventListener("DOMContentLoaded", () => {
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
         `;
 
+        const heading = document.createElement("p");
+        heading.textContent = "Participants:";
+        const participantsList = document.createElement("ul");
+        participantsList.className = "participants-list";
+        for (const email of details.participants) {
+          const item = document.createElement("li");
+          const address = document.createElement("span");
+          address.textContent = email;
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "remove-participant";
+          remove.setAttribute("aria-label", "Unregister " + email);
+          remove.textContent = "×";
+          remove.addEventListener("click", async () => {
+            try {
+              const url = "/activities/" + encodeURIComponent(name) +
+                "/unregister?email=" + encodeURIComponent(email);
+              const result = await fetch(url, { method: "POST" });
+              if (!result.ok) {
+                const body = await result.json();
+                throw new Error(body.detail || "Unable to unregister");
+              }
+              await fetchActivities();
+              messageDiv.textContent = "Unregistered " + email;
+              messageDiv.className = "success";
+            } catch (error) {
+              messageDiv.textContent = error.message;
+              messageDiv.className = "error";
+            }
+          });
+          item.append(address, remove);
+          participantsList.appendChild(item);
+        }
+        activityCard.append(heading, participantsList);
         activitiesList.appendChild(activityCard);
 
         // Add option to select dropdown
@@ -62,6 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
         messageDiv.textContent = result.message;
         messageDiv.className = "success";
         signupForm.reset();
+        await fetchActivities();
       } else {
         messageDiv.textContent = result.detail || "An error occurred";
         messageDiv.className = "error";
